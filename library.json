@@ -1,0 +1,22 @@
+{
+  "name": "Attitude",
+  "version": "1.0.0",
+  "description": "3D-kinematic 2-axis (Roll & Pitch) attitude estimator with native ENU Euler rates and inbuilt Kalman/Complementary filters.",
+  "keywords": ["imu", "bmi160", "attitude", "kalman", "complementary-filter", "euler-angles", "sensor-fusion"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/simukaimafongoya/Attitude.git"
+  },
+  "authors": [
+    {
+      "name": "Simukai Mafongoya",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": ["arduino"],
+  "platforms": "*",
+  "dependencies": {
+    "FastIMU": "*"
+  }
+}
