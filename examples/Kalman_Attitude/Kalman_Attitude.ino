@@ -1,10 +1,10 @@
 /**
  * @file Kalman_Attitude.ino
- * @brief Standalone 2-axis Kalman Filter attitude estimation example with full state telemetry.
+ * @brief Standalone 2-axis Kalman Filter attitude estimation example with state telemetry.
  *
  * Demonstrates how to configure KalmanFilter with per-axis noise variances (KalmanConfig),
- * fuse 3D IMU data via Attitude, and inspect all associated Kalman state outputs:
- *   - >Roll_KF / >Pitch_KF       : Fused Roll and Pitch Euler angles (degrees)
+ * fuse 3D IMU data via Attitude, and inspect associated Kalman state outputs:
+ *   - >Roll_KF / >Pitch_KF       : Fused Roll and Pitch Euler angles (active by default)
  *   - >Bias_Roll / >Bias_Pitch   : Online estimated gyroscope drift/bias (deg/s)
  *   - >Var_Roll / >Var_Pitch     : Posterior angle error covariance P[0][0] (deg^2)
  */
@@ -66,18 +66,22 @@ void loop() {
     // Run 3D Euler kinematics + 2-state Kalman prediction and correction
     attitude.update(accelData, gyroData, dt);
 
-    // Read fused attitude angles and internal per-axis Kalman states
+    // Read fused attitude angles (uncomment rState/pState below to inspect bias & variance)
     EulerAngles angles       = attitude.getFusionAngles();
-    const KalmanAxis& rState = kf.getRollAxis();
-    const KalmanAxis& pState = kf.getPitchAxis();
+    // const KalmanAxis& rState = kf.getRollAxis();
+    // const KalmanAxis& pState = kf.getPitchAxis();
 
-    // Output fused angles, learned gyro biases, and angle error variances
-    Serial.print(">Roll_KF:");    Serial.println(angles.roll, 2);
-    Serial.print(">Pitch_KF:");   Serial.println(angles.pitch, 2);
-    Serial.print(">Bias_Roll:");  Serial.println(rState.bias, 4);
-    Serial.print(">Bias_Pitch:"); Serial.println(pState.bias, 4);
-    Serial.print(">Var_Roll:");   Serial.println(rState.P.angleVar, 5);
-    Serial.print(">Var_Pitch:");  Serial.println(pState.P.angleVar, 5);
+    // Arduino IDE Serial Plotter tip:
+    // Printing all 6 signals at the same time clutters the graph.
+    // Only Roll_KF and Pitch_KF are active by default.
+    // Simply uncomment the bias/variance lines below (and rState/pState above) to inspect them,
+    // and comment out the signals you do not want to plot.
+    Serial.print(">Roll_KF:");       Serial.println(angles.roll, 2);
+    Serial.print(">Pitch_KF:");      Serial.println(angles.pitch, 2);
+    // Serial.print(">Bias_Roll:");  Serial.println(rState.bias, 4);
+    // Serial.print(">Bias_Pitch:"); Serial.println(pState.bias, 4);
+    // Serial.print(">Var_Roll:");   Serial.println(rState.P.angleVar, 5);
+    // Serial.print(">Var_Pitch:");  Serial.println(pState.P.angleVar, 5);
 
     delay(50);
 }

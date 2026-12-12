@@ -2,11 +2,11 @@
  * @file Pitch_Benchmark.ino
  * @brief Full Pitch-axis (theta) diagnostic benchmark comparing all estimators.
  *
- * Outputs Teleplot-compatible serial telemetry for the Pitch axis (+Y left, nose up = +Pitch):
+ * Available Teleplot / Arduino Serial Plotter outputs for the Pitch axis (+Y left, nose up = +Pitch):
  *   - >Pitch_Acc  : Raw gravity-derived Pitch angle from accelerometer
  *   - >Pitch_Gyro : Pure Euler-integrated Pitch angle from gyroscope
- *   - >Pitch_KF   : 2-state Kalman Filter fused Pitch angle
- *   - >Pitch_Comp : dt-adaptive Complementary Filter fused Pitch angle
+ *   - >Pitch_KF   : 2-state Kalman Filter fused Pitch angle (active by default)
+ *   - >Pitch_Comp : dt-adaptive Complementary Filter fused Pitch angle (active by default)
  *   - >Pitch_Bias : Online gyro Y-axis drift/bias learned by the Kalman Filter (deg/s)
  *
  * Note: Attitude::update() clamps Pitch internally to +/-85 deg before evaluating tan(theta)
@@ -72,18 +72,22 @@ void loop() {
     attKF.update(accelData, gyroData, dt);
     attComp.update(accelData, gyroData, dt);
 
-    // Retrieve raw, integrated, and fused Pitch estimates (degrees)
-    EulerAngles accAngles  = attKF.getAccAngles();
-    EulerAngles gyroAngles = attKF.getGyroAngles();
+    // Retrieve fused Pitch estimates (degrees).
+    // Uncomment accAngles / gyroAngles below if you enable their Serial.print lines.
+    // EulerAngles accAngles  = attKF.getAccAngles();
+    // EulerAngles gyroAngles = attKF.getGyroAngles();
     EulerAngles kfAngles   = attKF.getFusionAngles();
     EulerAngles compAngles = attComp.getFusionAngles();
 
-    // Print Teleplot-formatted Pitch telemetry
-    Serial.print(">Pitch_Acc:");  Serial.println(accAngles.pitch, 2);
-    Serial.print(">Pitch_Gyro:"); Serial.println(gyroAngles.pitch, 2);
-    Serial.print(">Pitch_KF:");   Serial.println(kfAngles.pitch, 2);
-    Serial.print(">Pitch_Comp:"); Serial.println(compAngles.pitch, 2);
-    Serial.print(">Pitch_Bias:"); Serial.println(kf.getPitchAxis().bias, 4);
+    // Arduino IDE Serial Plotter tip:
+    // Printing all 5 signals at the same time clutters the graph.
+    // Only kfAngles.pitch and compAngles.pitch are active by default.
+    // Simply uncomment the lines you want to view and comment out the rest.
+    // Serial.print(">Pitch_Acc:");  Serial.println(accAngles.pitch, 2);
+    // Serial.print(">Pitch_Gyro:"); Serial.println(gyroAngles.pitch, 2);
+    Serial.print(">Pitch_KF:");      Serial.println(kfAngles.pitch, 2);
+    Serial.print(">Pitch_Comp:");    Serial.println(compAngles.pitch, 2);
+    // Serial.print(">Pitch_Bias:"); Serial.println(kf.getPitchAxis().bias, 4);
 
     delay(50);
 }

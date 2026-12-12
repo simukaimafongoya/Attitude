@@ -2,11 +2,11 @@
  * @file Roll_Benchmark.ino
  * @brief Full Roll-axis (phi) diagnostic benchmark comparing all estimators.
  *
- * Outputs Teleplot-compatible serial telemetry for the Roll axis (+X forward):
+ * Available Teleplot / Arduino Serial Plotter outputs for the Roll axis (+X forward):
  *   - >Roll_Acc  : Raw gravity-derived Roll angle from accelerometer (noisy during motion)
  *   - >Roll_Gyro : Pure Euler-integrated Roll angle from gyroscope (drifts over time)
- *   - >Roll_KF   : 2-state Kalman Filter fused Roll angle (low noise, drift-free)
- *   - >Roll_Comp : dt-adaptive Complementary Filter fused Roll angle
+ *   - >Roll_KF   : 2-state Kalman Filter fused Roll angle (active by default)
+ *   - >Roll_Comp : dt-adaptive Complementary Filter fused Roll angle (active by default)
  *   - >Roll_Bias : Online gyro X-axis drift/bias learned by the Kalman Filter (deg/s)
  *
  * Coordinate Convention: Native ENU / FLU (+Z Up, flat desk gives accelZ = +1.0g).
@@ -76,18 +76,23 @@ void loop() {
     attKF.update(accelData, gyroData, dt);
     attComp.update(accelData, gyroData, dt);
 
-    // Retrieve raw, integrated, and fused Roll estimates (degrees)
-    EulerAngles accAngles  = attKF.getAccAngles();
-    EulerAngles gyroAngles = attKF.getGyroAngles();
+    // Retrieve fused Roll estimates (degrees).
+    // Uncomment accAngles / gyroAngles below if you enable their Serial.print lines.
+    // EulerAngles accAngles  = attKF.getAccAngles();
+    // EulerAngles gyroAngles = attKF.getGyroAngles();
     EulerAngles kfAngles   = attKF.getFusionAngles();
     EulerAngles compAngles = attComp.getFusionAngles();
 
-    // Print Teleplot-formatted Roll telemetry
-    Serial.print(">Roll_Acc:");  Serial.println(accAngles.roll, 2);
-    Serial.print(">Roll_Gyro:"); Serial.println(gyroAngles.roll, 2);
-    Serial.print(">Roll_KF:");   Serial.println(kfAngles.roll, 2);
-    Serial.print(">Roll_Comp:"); Serial.println(compAngles.roll, 2);
-    Serial.print(">Roll_Bias:"); Serial.println(kf.getRollAxis().bias, 4);
+    // Arduino IDE Serial Plotter tip:
+    // Printing all 5 signals at the same time clutters the graph.
+    // Only kfAngles.roll and compAngles.roll are active by default.
+    // To view any other signal, simply uncomment its line below (and its getter above)
+    // and comment out the lines you do not want to display.
+    // Serial.print(">Roll_Acc:");  Serial.println(accAngles.roll, 2);
+    // Serial.print(">Roll_Gyro:"); Serial.println(gyroAngles.roll, 2);
+    Serial.print(">Roll_KF:");      Serial.println(kfAngles.roll, 2);
+    Serial.print(">Roll_Comp:");    Serial.println(compAngles.roll, 2);
+    // Serial.print(">Roll_Bias:"); Serial.println(kf.getRollAxis().bias, 4);
 
     delay(50);  // ~20 Hz telemetry output rate
 }
